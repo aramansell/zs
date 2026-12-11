@@ -15,7 +15,7 @@ A calm, accessible, step-by-step website designed to help a student with Down Sy
   - **Text Size** toggle (`A`, `A+`, `A++`).
   - **Read Aloud** button for whole lessons or single steps with **Slow** / **Normal** voice speed (using the browser's Web Speech API).
   - Step checkboxes, **Try It Now!** Google Drive launch button, encouraging **Quick Check** questions, and collapsible **Tip for Teachers & Helpers**.
-  - Automatic progress saving in the browser (`localStorage`), plus URL hash deep-linking (`#tab=...&lesson=...`).
+  - Automatic progress and current-lesson saving in the browser (`localStorage`) while keeping a clean URL.
 
 ## Publish on GitHub Pages
 This site uses plain HTML, CSS, and JavaScript with relative paths and a `.nojekyll` file, so no build step is needed:

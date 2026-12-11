@@ -133,41 +133,6 @@
     return list;
   }
 
-  function applyHashToState() {
-    var hash = window.location.hash || '';
-    if (!hash || hash.length < 2) return;
-    var params = new URLSearchParams(hash.slice(1));
-    var tabId = params.get('tab');
-    var lessonId = params.get('lesson');
-
-    if (lessonId) {
-      var loc = findLessonLocation(lessonId);
-      if (loc) {
-        state.activeTabId = loc.category.id;
-        state.activeLessonId = loc.lesson.id;
-        return;
-      }
-    }
-    if (tabId) {
-      var cat = getCategory(tabId);
-      if (cat && cat.id === tabId) {
-        state.activeTabId = cat.id;
-        state.activeLessonId = cat.lessons[0] ? cat.lessons[0].id : '';
-      }
-    }
-  }
-
-  function updateHash() {
-    var targetHash = '#tab=' + encodeURIComponent(state.activeTabId) + '&lesson=' + encodeURIComponent(state.activeLessonId);
-    if (window.location.hash !== targetHash) {
-      try {
-        history.replaceState(null, '', targetHash);
-      } catch (e) {
-        window.location.hash = targetHash;
-      }
-    }
-  }
-
   function ensureValidSelection() {
     var cat = getCategory(state.activeTabId);
     if (!cat) return;
@@ -601,7 +566,6 @@
     state.activeTabId = cat.id;
     state.activeLessonId = cat.lessons[0] ? cat.lessons[0].id : '';
     saveState();
-    updateHash();
     renderAll();
   }
 
@@ -610,7 +574,6 @@
     state.activeTabId = tabId;
     state.activeLessonId = lessonId;
     saveState();
-    updateHash();
     renderAll();
     dom.lessonPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -697,23 +660,14 @@
       fresh.speechRate = state.speechRate;
       state = fresh;
       saveState();
-      updateHash();
       dom.resetConfirmBox.classList.add('hidden');
       dom.resetBtn.classList.remove('hidden');
-      renderAll();
-    });
-
-    window.addEventListener('hashchange', function () {
-      stopSpeech();
-      applyHashToState();
       renderAll();
     });
   }
 
   // Initialize
-  applyHashToState();
   ensureValidSelection();
-  updateHash();
   bindGlobalEvents();
   renderAll();
 })();
