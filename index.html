@@ -16,46 +16,43 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-group">
-        <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
-            <rect x="6" y="4" width="36" height="40" rx="6" fill="#F59E0B"/>
-            <path d="M30 4L42 16H32C30.8954 16 30 15.1046 30 14V4Z" fill="#B45309"/>
-            <rect x="13" y="21" width="22" height="15" rx="2.5" fill="#FFFFFF"/>
-            <rect x="16" y="24" width="16" height="9" rx="1.5" fill="#FEF3C7"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="site-title">Slide Show Guide</h1>
-          <p class="site-subtitle">Easy step-by-step lessons for Google Slides</p>
-        </div>
+        <svg class="brand-icon" viewBox="0 0 48 48" width="34" height="34" fill="none" aria-hidden="true">
+          <rect x="6" y="4" width="36" height="40" rx="6" fill="#F59E0B"/>
+          <path d="M30 4L42 16H32C30.8954 16 30 15.1046 30 14V4Z" fill="#B45309"/>
+          <rect x="13" y="21" width="22" height="15" rx="2.5" fill="#FFFFFF"/>
+          <rect x="16" y="24" width="16" height="9" rx="1.5" fill="#FEF3C7"/>
+        </svg>
+        <h1 class="site-title">Slide Show Guide</h1>
       </div>
 
       <div class="header-controls">
-        <div class="overall-progress-card" aria-live="polite">
-          <div class="overall-progress-top">
-            <span class="overall-progress-label">My Progress</span>
-            <span id="overall-progress-text" class="overall-progress-count">0 of 39 done</span>
-          </div>
+        <div class="overall-progress" aria-live="polite">
+          <span id="overall-progress-text" class="overall-progress-count">0 of 39 done</span>
           <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="39" aria-valuenow="0" id="overall-progress-bar-wrap" aria-label="Overall lesson progress">
             <div id="overall-progress-fill" class="progress-fill" style="width: 0%;"></div>
           </div>
         </div>
 
-        <div class="control-pills" aria-label="Reading and display settings">
-          <div class="pill-group" role="group" aria-label="Text size">
-            <span class="pill-label">Text Size</span>
-            <div class="pill-buttons">
-              <button type="button" class="pill-btn" data-text-size="normal" aria-pressed="true" title="Normal text size">A</button>
-              <button type="button" class="pill-btn" data-text-size="large" aria-pressed="false" title="Big text size">A+</button>
-              <button type="button" class="pill-btn" data-text-size="xlarge" aria-pressed="false" title="Huge text size">A++</button>
+        <div class="settings-menu-wrap">
+          <button type="button" id="settings-toggle-btn" class="settings-toggle-btn" aria-expanded="false" aria-controls="settings-popover">
+            Aa Display
+          </button>
+          <div id="settings-popover" class="settings-popover hidden" role="region" aria-label="Reading and display settings">
+            <div class="settings-row" role="group" aria-label="Text size">
+              <span class="settings-row-label">Text Size</span>
+              <div class="settings-row-buttons">
+                <button type="button" class="pill-btn" data-text-size="normal" aria-pressed="true" title="Normal text size">A</button>
+                <button type="button" class="pill-btn" data-text-size="large" aria-pressed="false" title="Big text size">A+</button>
+                <button type="button" class="pill-btn" data-text-size="xlarge" aria-pressed="false" title="Huge text size">A++</button>
+              </div>
             </div>
-          </div>
 
-          <div class="pill-group" id="speech-speed-group" role="group" aria-label="Read aloud speed">
-            <span class="pill-label">Voice Speed</span>
-            <div class="pill-buttons">
-              <button type="button" class="pill-btn" data-speech-rate="slow" aria-pressed="false">🐢 Slow</button>
-              <button type="button" class="pill-btn" data-speech-rate="normal" aria-pressed="true">🐇 Normal</button>
+            <div class="settings-row" id="speech-speed-group" role="group" aria-label="Read aloud speed">
+              <span class="settings-row-label">Voice Speed</span>
+              <div class="settings-row-buttons">
+                <button type="button" class="pill-btn" data-speech-rate="slow" aria-pressed="false">Slow</button>
+                <button type="button" class="pill-btn" data-speech-rate="normal" aria-pressed="true">Normal</button>
+              </div>
             </div>
           </div>
         </div>
@@ -69,20 +66,9 @@
 
   <main class="workspace" id="workspace">
     <aside class="lesson-sidebar" aria-label="Lessons in this category">
-      <div id="category-banner" class="category-banner">
-        <div class="category-banner-header">
-          <span id="category-banner-icon" class="category-banner-icon" aria-hidden="true"></span>
-          <div>
-            <h2 id="category-banner-title" class="category-banner-title"></h2>
-            <p id="category-banner-desc" class="category-banner-desc"></p>
-          </div>
-        </div>
-        <div class="category-progress-row">
-          <div class="progress-track" aria-hidden="true">
-            <div id="category-progress-fill" class="progress-fill" style="width: 0%;"></div>
-          </div>
-          <span id="category-progress-text" class="category-progress-text">0/7</span>
-        </div>
+      <div class="sidebar-header">
+        <p id="category-banner-desc" class="sidebar-desc"></p>
+        <span id="category-progress-text" class="sidebar-progress">0 of 7 done</span>
       </div>
 
       <ol id="lesson-list" class="lesson-list"></ol>
@@ -90,34 +76,23 @@
 
     <section id="lesson-panel" class="lesson-panel" role="tabpanel" tabindex="-1" aria-labelledby="lesson-title">
       <div id="celebration-banner" class="celebration-banner hidden" role="status" aria-live="polite">
-        <span class="celebration-stars" aria-hidden="true">🌟 🎉 ⭐</span>
+        <span class="celebration-stars" aria-hidden="true">⭐</span>
         <p id="celebration-text" class="celebration-text"></p>
       </div>
 
       <article class="lesson-card">
         <header class="lesson-header">
-          <div class="lesson-meta-row">
-            <span id="lesson-category-badge" class="badge badge-category"></span>
-            <span id="lesson-number-badge" class="badge badge-counter"></span>
-            <span id="lesson-level-badge" class="badge badge-level"></span>
-          </div>
-
-          <div class="lesson-title-row">
-            <h2 id="lesson-title" class="lesson-title"></h2>
+          <div class="lesson-eyebrow-row">
+            <span id="lesson-number-badge" class="lesson-eyebrow"></span>
             <button type="button" id="read-lesson-btn" class="read-aloud-btn" aria-pressed="false">
               <span class="read-icon" aria-hidden="true">🔊</span>
               <span class="read-label">Read Aloud</span>
             </button>
           </div>
-        </header>
 
-        <div class="goal-box">
-          <span class="goal-icon" aria-hidden="true">🎯</span>
-          <div>
-            <span class="goal-label">Your Goal</span>
-            <p id="lesson-goal" class="goal-text"></p>
-          </div>
-        </div>
+          <h2 id="lesson-title" class="lesson-title"></h2>
+          <p id="lesson-goal" class="lesson-goal"></p>
+        </header>
 
         <section class="visual-section" aria-label="Picture guide">
           <div id="lesson-visual" class="visual-frame"></div>
@@ -134,9 +109,7 @@
 
         <section class="practice-card" aria-labelledby="practice-heading">
           <div class="practice-content">
-            <h3 id="practice-heading" class="practice-title">
-              <span aria-hidden="true">✨</span> Try It Now!
-            </h3>
+            <h3 id="practice-heading" class="practice-title">Try It Now</h3>
             <p id="lesson-practice" class="practice-text"></p>
           </div>
           <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="drive-launch-btn">
@@ -144,36 +117,42 @@
           </a>
         </section>
 
-        <section class="quick-check-card" aria-labelledby="quick-check-heading">
-          <h3 id="quick-check-heading" class="quick-check-title">
-            <span aria-hidden="true">💡</span> Quick Check
-          </h3>
-          <p id="quick-check-question" class="quick-check-question"></p>
-          <div id="quick-check-options" class="quick-check-options" role="group" aria-labelledby="quick-check-question"></div>
-          <div id="quick-check-feedback" class="quick-check-feedback hidden" aria-live="polite"></div>
-        </section>
+        <div class="extras-stack">
+          <details id="quick-check-details" class="disclosure-card">
+            <summary class="disclosure-summary">
+              <span>Quick Check</span>
+              <span class="disclosure-hint">Test what you learned</span>
+            </summary>
+            <div class="disclosure-body">
+              <p id="quick-check-question" class="quick-check-question"></p>
+              <div id="quick-check-options" class="quick-check-options" role="group" aria-labelledby="quick-check-question"></div>
+              <div id="quick-check-feedback" class="quick-check-feedback hidden" aria-live="polite"></div>
+            </div>
+          </details>
 
-        <details id="helper-tip-details" class="helper-tip">
-          <summary class="helper-tip-summary">
-            <span aria-hidden="true">🤝</span> Tip for Teachers &amp; Helpers
-          </summary>
-          <p id="lesson-helper-tip" class="helper-tip-text"></p>
-        </details>
+          <details id="helper-tip-details" class="disclosure-card">
+            <summary class="disclosure-summary">
+              <span>Tip for Teachers &amp; Helpers</span>
+            </summary>
+            <div class="disclosure-body">
+              <p id="lesson-helper-tip" class="helper-tip-text"></p>
+            </div>
+          </details>
+        </div>
 
         <footer class="lesson-footer">
+          <button type="button" id="prev-lesson-btn" class="nav-btn nav-prev">
+            ← Previous
+          </button>
+
           <button type="button" id="complete-lesson-btn" class="complete-btn" aria-pressed="false">
-            <span class="complete-btn-icon" aria-hidden="true">⭐</span>
+            <span class="complete-btn-icon" aria-hidden="true"></span>
             <span class="complete-btn-label">I Finished This Lesson!</span>
           </button>
 
-          <div class="lesson-nav-buttons">
-            <button type="button" id="prev-lesson-btn" class="nav-btn nav-prev">
-              ← Previous Lesson
-            </button>
-            <button type="button" id="next-lesson-btn" class="nav-btn nav-next">
-              Next Lesson →
-            </button>
-          </div>
+          <button type="button" id="next-lesson-btn" class="nav-btn nav-next">
+            Next →
+          </button>
         </footer>
       </article>
     </section>

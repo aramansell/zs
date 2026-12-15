@@ -5,12 +5,6 @@
   var CURRICULUM = window.CURRICULUM || [];
   var SlideVisuals = window.SlideVisuals;
 
-  var LEVEL_META = {
-    starter: '🌱 Very Easy',
-    growing: '⭐ Next Step',
-    pro: '🚀 Level Up'
-  };
-
   var speechSupported = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance !== 'undefined';
   var activeUtterance = null;
   var activeSpeakMode = null; // 'lesson' | 'step-X' | null
@@ -21,27 +15,26 @@
   var dom = {
     html: document.documentElement,
     categoryTabs: document.getElementById('category-tabs'),
-    categoryBannerIcon: document.getElementById('category-banner-icon'),
-    categoryBannerTitle: document.getElementById('category-banner-title'),
     categoryBannerDesc: document.getElementById('category-banner-desc'),
-    categoryProgressFill: document.getElementById('category-progress-fill'),
     categoryProgressText: document.getElementById('category-progress-text'),
     lessonList: document.getElementById('lesson-list'),
     lessonPanel: document.getElementById('lesson-panel'),
     celebrationBanner: document.getElementById('celebration-banner'),
     celebrationText: document.getElementById('celebration-text'),
-    lessonCategoryBadge: document.getElementById('lesson-category-badge'),
     lessonNumberBadge: document.getElementById('lesson-number-badge'),
-    lessonLevelBadge: document.getElementById('lesson-level-badge'),
     lessonTitle: document.getElementById('lesson-title'),
     readLessonBtn: document.getElementById('read-lesson-btn'),
     speechSpeedGroup: document.getElementById('speech-speed-group'),
+    settingsWrap: document.querySelector('.settings-menu-wrap'),
+    settingsToggleBtn: document.getElementById('settings-toggle-btn'),
+    settingsPopover: document.getElementById('settings-popover'),
     lessonGoal: document.getElementById('lesson-goal'),
     lessonVisual: document.getElementById('lesson-visual'),
     lessonVisualCaption: document.getElementById('lesson-visual-caption'),
     lessonSteps: document.getElementById('lesson-steps'),
     stepsDoneHint: document.getElementById('steps-done-hint'),
     lessonPractice: document.getElementById('lesson-practice'),
+    quickCheckDetails: document.getElementById('quick-check-details'),
     qcQuestion: document.getElementById('quick-check-question'),
     qcOptions: document.getElementById('quick-check-options'),
     qcFeedback: document.getElementById('quick-check-feedback'),
@@ -247,13 +240,9 @@
       btn.style.setProperty('--tab-color', cat.color);
       btn.style.setProperty('--tab-soft', cat.softColor);
 
-      var countLabel = allDone ? '⭐ ' + doneCount + '/' + totalCount : doneCount + '/' + totalCount;
       btn.innerHTML =
-        '<div class="tab-top-row">' +
-          '<span class="tab-icon" aria-hidden="true">' + cat.icon + '</span>' +
-          '<span class="tab-count' + (allDone ? ' is-done' : '') + '">' + countLabel + '</span>' +
-        '</div>' +
-        '<span class="tab-title">' + cat.title + '</span>';
+        '<span class="tab-title">' + cat.title + '</span>' +
+        (allDone ? '<span class="tab-done-check" aria-label="Completed">✓</span>' : '');
 
       btn.addEventListener('click', function () {
         selectCategory(cat.id);
@@ -295,15 +284,11 @@
     dom.html.style.setProperty('--cat-soft', cat.softColor);
     dom.html.style.setProperty('--cat-border', cat.borderColor);
 
-    dom.categoryBannerIcon.textContent = cat.icon;
-    dom.categoryBannerTitle.textContent = cat.title;
     dom.categoryBannerDesc.textContent = cat.description;
 
     var doneCount = countDoneInCategory(cat);
     var total = cat.lessons.length;
-    var pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-    dom.categoryProgressFill.style.width = pct + '%';
-    dom.categoryProgressText.textContent = doneCount + '/' + total;
+    dom.categoryProgressText.textContent = doneCount + ' of ' + total + ' done';
 
     dom.lessonList.innerHTML = '';
     cat.lessons.forEach(function (lesson, idx) {
@@ -318,10 +303,7 @@
 
       btn.innerHTML =
         '<span class="lesson-item-num" aria-hidden="true">' + (isDone ? '✓' : idx + 1) + '</span>' +
-        '<span class="lesson-item-info">' +
-          '<span class="lesson-item-title">' + lesson.title + '</span>' +
-          '<span class="lesson-item-level">' + (LEVEL_META[lesson.level] || LEVEL_META.starter) + '</span>' +
-        '</span>';
+        '<span class="lesson-item-title">' + lesson.title + '</span>';
 
       btn.addEventListener('click', function () {
         selectLesson(cat.id, lesson.id);
@@ -340,9 +322,7 @@
     var lessonIdx = loc.lessonIndex;
 
     dom.lessonPanel.setAttribute('aria-labelledby', 'tab-' + cat.id);
-    dom.lessonCategoryBadge.textContent = cat.icon + ' ' + cat.title;
     dom.lessonNumberBadge.textContent = 'Lesson ' + (lessonIdx + 1) + ' of ' + cat.lessons.length;
-    dom.lessonLevelBadge.textContent = LEVEL_META[lesson.level] || LEVEL_META.starter;
     dom.lessonTitle.textContent = lesson.title;
     dom.lessonGoal.textContent = lesson.goal;
 
@@ -397,9 +377,10 @@
 
     updateStepsDoneHint(lesson);
 
-    // Practice & Helper Tip
+    // Practice, Quick Check & Helper Tip
     dom.lessonPractice.textContent = lesson.practice;
     dom.lessonHelperTip.textContent = lesson.helperTip;
+    dom.quickCheckDetails.open = false;
     dom.helperTipDetails.open = false;
 
     // Quick Check
@@ -425,20 +406,20 @@
     if (flatIdx > 0) {
       var prevItem = flat[flatIdx - 1];
       dom.prevLessonBtn.textContent = prevItem.category.id !== cat.id
-        ? '← Back: ' + prevItem.category.title
-        : '← Previous Lesson';
+        ? '← Previous: ' + prevItem.category.title
+        : '← Previous';
     } else {
-      dom.prevLessonBtn.textContent = '← Previous Lesson';
+      dom.prevLessonBtn.textContent = '← Previous';
     }
 
     dom.nextLessonBtn.disabled = flatIdx === -1 || flatIdx >= flat.length - 1;
     if (flatIdx !== -1 && flatIdx < flat.length - 1) {
       var nextItem = flat[flatIdx + 1];
       dom.nextLessonBtn.textContent = nextItem.category.id !== cat.id
-        ? 'Next Tab: ' + nextItem.category.title + ' →'
-        : 'Next Lesson →';
+        ? 'Next: ' + nextItem.category.title + ' →'
+        : 'Next →';
     } else {
-      dom.nextLessonBtn.textContent = '🎉 You Reached the End!';
+      dom.nextLessonBtn.textContent = 'All Done!';
     }
 
     updateReadButtonUI();
@@ -448,9 +429,9 @@
     var isCompleted = state.completedLessons.indexOf(lesson.id) !== -1;
     dom.completeLessonBtn.classList.toggle('is-completed', isCompleted);
     dom.completeLessonBtn.setAttribute('aria-pressed', isCompleted ? 'true' : 'false');
-    dom.completeLessonBtn.querySelector('.complete-btn-icon').textContent = isCompleted ? '✅' : '⭐';
+    dom.completeLessonBtn.querySelector('.complete-btn-icon').textContent = isCompleted ? '✓' : '○';
     dom.completeLessonBtn.querySelector('.complete-btn-label').textContent = isCompleted
-      ? 'Lesson Done! (Click to undo)'
+      ? 'Lesson Done (Undo)'
       : 'I Finished This Lesson!';
   }
 
@@ -600,7 +581,39 @@
     renderLesson();
   }
 
+  function closeSettingsPopover(returnFocus) {
+    dom.settingsPopover.classList.add('hidden');
+    dom.settingsToggleBtn.setAttribute('aria-expanded', 'false');
+    if (returnFocus) {
+      dom.settingsToggleBtn.focus();
+    }
+  }
+
   function bindGlobalEvents() {
+    // Display settings popover
+    dom.settingsToggleBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = !dom.settingsPopover.classList.contains('hidden');
+      if (isOpen) {
+        closeSettingsPopover(false);
+      } else {
+        dom.settingsPopover.classList.remove('hidden');
+        dom.settingsToggleBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!dom.settingsPopover.classList.contains('hidden') && !dom.settingsWrap.contains(e.target)) {
+        closeSettingsPopover(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !dom.settingsPopover.classList.contains('hidden')) {
+        closeSettingsPopover(true);
+      }
+    });
+
     // Text size buttons
     document.querySelectorAll('[data-text-size]').forEach(function (btn) {
       btn.addEventListener('click', function () {
